@@ -4,6 +4,7 @@
    ============================================================ */
 
 let trendChart = null; // Chart.js instance — kept to allow clean re-renders
+let spendChart = null;
 
 /* ============================================================
    PAGE ENTRY POINT
@@ -14,6 +15,7 @@ function renderPage() {
   renderStats();
   renderRecentList();
   renderTrendChart();
+  renderSpendChart();
 }
 
 /* ============================================================
@@ -88,6 +90,65 @@ function renderTrendChart() {
         tension:              0.4,
         pointBackgroundColor: '#f04a7a',
         pointRadius:          4
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid:  { color: '#1c1f1e' },
+          ticks: { color: '#6b7570', font: { family: 'DM Mono', size: 11 } }
+        },
+        y: {
+          grid:  { color: '#1c1f1e' },
+          ticks: {
+            color:    '#6b7570',
+            font:     { family: 'DM Mono', size: 11 },
+            callback: v => '$' + v
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   TOTAL SPEND BY CATEGORY CHART (all-time expenses)
+   ============================================================ */
+function renderSpendChart() {
+  if (spendChart) { spendChart.destroy(); spendChart = null; }
+
+  const ctx = document.getElementById('spendChart');
+  if (!ctx) return;
+
+  const { transactions } = loadState();
+
+  const CATEGORIES = ['Food','Transport','Housing','Health','Entertainment','Education','Shopping','Other'];
+  const totals = CATEGORIES.map(cat =>
+    transactions
+      .filter(t => t.type === 'expense' && t.category === cat)
+      .reduce((sum, t) => sum + t.amount, 0)
+  );
+
+  spendChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: CATEGORIES,
+      datasets: [{
+        label: 'Total Spent',
+        data: totals,
+        backgroundColor: [
+          'rgba(240,74,122,0.7)',
+          'rgba(83,208,160,0.7)',
+          'rgba(100,160,240,0.7)',
+          'rgba(240,200,74,0.7)',
+          'rgba(180,100,240,0.7)',
+          'rgba(240,140,74,0.7)',
+          'rgba(74,200,240,0.7)',
+          'rgba(160,160,160,0.7)'
+        ],
+        borderRadius: 4,
+        borderSkipped: false
       }]
     },
     options: {

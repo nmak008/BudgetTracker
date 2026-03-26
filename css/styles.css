@@ -132,6 +132,7 @@ body::before {
    ============================================================ */
 .main {
   padding:        40px;
+  padding-bottom: 120px;
   display:        flex;
   flex-direction: column;
   gap:            32px;

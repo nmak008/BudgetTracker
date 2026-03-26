@@ -164,10 +164,12 @@ async function syncWithServer() {
     const serverTxs = await res.json();
     const serverIds = new Set(serverTxs.map(t => t.id));
 
-    /* keep local-only items that haven't synced yet */
+    /* prefer local version for any id that exists in both stores
+       so edits saved to localStorage are never overwritten by stale server data */
+    const localById = new Map(localTxs.map(t => [String(t.id), t]));
     const localOnly = localTxs.filter(t => String(t.id).startsWith('local-'));
     const merged    = [
-      ...serverTxs,
+      ...serverTxs.map(t => localById.get(String(t.id)) || t),
       ...localOnly.filter(t => !serverIds.has(t.id))
     ].sort((a, b) => b.date.localeCompare(a.date));
 
