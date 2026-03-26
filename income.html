@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flowt — Income</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════════════════════════════════════
+       SIDEBAR
+       ═══════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <a href="index.html" class="logo">flow<span>t</span></a>
+
+    <nav class="nav">
+      <a href="index.html"        class="nav-item">       <span class="icon">◈</span> Dashboard</a>
+      <a href="transactions.html" class="nav-item">       <span class="icon">≡</span> Transactions</a>
+      <a href="analytics.html"    class="nav-item">       <span class="icon">◉</span> Analytics</a>
+      <a href="income.html"       class="nav-item active"><span class="icon">↑</span> Income</a>
+    </nav>
+
+    <div class="sidebar-balance">
+      <div class="label">Net Balance</div>
+      <div class="amount positive" id="sidebar-balance">$0.00</div>
+      <div class="sync-row">
+        <span class="sync-pill sync-loading" id="sync-pill">◌ Loading</span>
+        <p class="sync-copy" id="sync-copy">Connecting to server…</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Income</div>
+        <div class="page-subtitle">Log your earnings</div>
+      </div>
+    </div>
+
+    <!-- ── Add income form ── -->
+    <div class="income-panel">
+      <h3>Add Income</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Description</label>
+          <input type="text" id="income-desc" placeholder="Salary, freelance, etc.">
+          <p class="field-error" id="income-desc-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label>Amount ($)</label>
+          <input type="number" id="income-amount" placeholder="0.00" min="0" step="0.01">
+          <p class="field-error" id="income-amount-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="income-date">
+          <p class="field-error" id="income-date-error"></p>
+        </div>
+
+      </div>
+
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" onclick="addIncome()">Add Income</button>
+      </div>
+    </div>
+
+    <!-- ── Income history ── -->
+    <div>
+      <div class="section-heading">Income History</div>
+      <div class="tx-list" id="income-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     FAB — Quick add transaction
+     ═══════════════════════════════════════════════ -->
+<button class="fab" onclick="openModal()" title="Quick add transaction">+</button>
+
+<!-- ═══════════════════════════════════════════════
+     ADD / EDIT MODAL
+     ═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Transaction</div>
+
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>Type</label>
+        <div class="type-toggle">
+          <button class="type-btn active-expense" id="btn-expense" onclick="setType('expense')">↓ Expense</button>
+          <button class="type-btn"                id="btn-income"  onclick="setType('income')"> ↑ Income</button>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Description</label>
+        <input type="text" id="tx-desc" placeholder="What was this for?">
+        <p class="field-error" id="tx-desc-error"></p>
+      </div>
+
+      <div class="form-group">
+        <label>Amount ($)</label>
+        <input type="number" id="tx-amount" placeholder="0.00" min="0" step="0.01">
+        <p class="field-error" id="tx-amount-error"></p>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="tx-date">
+        <p class="field-error" id="tx-date-error"></p>
+      </div>
+
+      <div class="form-group full">
+        <label>Category</label>
+        <select id="tx-category">
+          <option value="Food">🍔 Food</option>
+          <option value="Transport">🚗 Transport</option>
+          <option value="Housing">🏠 Housing</option>
+          <option value="Health">💊 Health</option>
+          <option value="Entertainment">🎬 Entertainment</option>
+          <option value="Education">📚 Education</option>
+          <option value="Shopping">🛍 Shopping</option>
+          <option value="Income">💰 Income</option>
+          <option value="Other">📦 Other</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost"   onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     DELETE CONFIRMATION MODAL
+     ═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">Delete Transaction?</div>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">
+      This action cannot be undone. The transaction will be permanently removed.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost"  onclick="closeDeleteModal()">Keep it</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SCRIPTS  (order matters: state → modal → page)
+     ═══════════════════════════════════════════════ -->
+<script src="js/state.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/income.js"></script>
+
+</body>
+</html>
